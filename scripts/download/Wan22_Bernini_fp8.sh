@@ -156,14 +156,14 @@ download_all_models() {
     echo ""
 
     echo "--- 1/4 - Bernini HIGH 14B FP8 (~15.6 GB) ---"
-    download_model "Kijai/WanVideo_comfy_fp8_scaled" \
-        "I2V/Wan2_2-I2V-A14B-HIGH_fp8_e4m3fn_scaled_KJ.safetensors" \
+    download_model "Abiray/Wan22_Bernini_FP8_Scaled" \
+        "Wan22_Bernini_HIGH_fp8_e4m3fn_scaled.safetensors" \
         "${MODELS_DIR}/diffusion_models"
 
     echo ""
     echo "--- 2/4 - Bernini LOW 14B FP8 (~15.6 GB) ---"
-    download_model "Kijai/WanVideo_comfy_fp8_scaled" \
-        "I2V/Wan2_2-I2V-A14B-LOW_fp8_e4m3fn_scaled_KJ.safetensors" \
+    download_model "Abiray/Wan22_Bernini_FP8_Scaled" \
+        "Wan22_Bernini_LOW_fp8_e4m3fn_scaled.safetensors" \
         "${MODELS_DIR}/diffusion_models"
 
     echo ""
@@ -206,8 +206,8 @@ verify_installation() {
             || { log_error "$2: MISSING"; all_ok=false; }
     }
 
-    chk "${MODELS_DIR}/diffusion_models/Wan2_2-I2V-A14B-HIGH_fp8_e4m3fn_scaled_KJ.safetensors"        "Bernini HIGH FP8"
-    chk "${MODELS_DIR}/diffusion_models/Wan2_2-I2V-A14B-LOW_fp8_e4m3fn_scaled_KJ.safetensors"         "Bernini LOW FP8"
+    chk "${MODELS_DIR}/diffusion_models/Wan22_Bernini_HIGH_fp8_e4m3fn_scaled.safetensors"              "Bernini HIGH FP8"
+    chk "${MODELS_DIR}/diffusion_models/Wan22_Bernini_LOW_fp8_e4m3fn_scaled.safetensors"               "Bernini LOW FP8"
     chk "${MODELS_DIR}/vae/wan_2.1_vae.safetensors"                                                     "VAE Wan 2.1"
     chk "${MODELS_DIR}/text_encoders/umt5_xxl_fp8_e4m3fn_scaled.safetensors"                           "Text Encoder UMT5 XXL FP8"
     chk "${MODELS_DIR}/loras/Wan2.2-Lightning_I2V-A14B-4steps-lora_HIGH_fp16.safetensors"              "Lightning LoRA HIGH FP16"
