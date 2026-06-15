@@ -40,7 +40,7 @@ dl() {
     ok "$name ($(du -h "$dest" | cut -f1))"
 }
 
-mkdir -p "$D/checkpoints" "$D/text_encoders" "$D/vae" "$D/loras" "$D/latent_upscale_models" "$D/unet"
+mkdir -p "$D/checkpoints" "$D/text_encoders" "$D/vae" "$D/loras" "$D/latent_upscale_models"
 
 echo ""
 echo "╔══════════════════════════════════════════════════════════════╗"
@@ -49,28 +49,21 @@ echo "╚═══════════════════════�
 echo ""
 
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 1/6  Checkpoint 10Eros FP8-mixed  (~29.2GB)                │"
+echo "│ 1/5  Checkpoint 10Eros FP8-mixed  (~29.2GB)                │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/checkpoints" \
    "https://huggingface.co/TenStrip/LTX2.3-10Eros/resolve/main/10Eros_v1-fp8mixed_learned.safetensors"
 
 echo ""
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 2/6  LTX 2.3 dev FP8  (~29.6GB)                           │"
-echo "└─────────────────────────────────────────────────────────────┘"
-dl "$D/checkpoints" \
-   "https://huggingface.co/Lightricks/LTX-2.3-fp8/resolve/main/ltx-2.3-22b-dev-fp8.safetensors"
-
-echo ""
-echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 3/5  Text encoder Gemma 3 12B FP4  (~4GB)                  │"
+echo "│ 2/5  Text encoder Gemma 3 12B FP4  (~4GB)                  │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/text_encoders" \
    "https://huggingface.co/Comfy-Org/ltx-2/resolve/main/split_files/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors"
 
 echo ""
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 3/5  VAE LTX2.3 BF16  (~300MB)                            │"
+echo "│ 3/5  VAE LTX2.3 BF16  (~300MB)                             │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/vae" \
    "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/vae/LTX23_video_vae_bf16.safetensors"
@@ -98,7 +91,6 @@ echo "║  VERIFY                                                     ║"
 echo "╚══════════════════════════════════════════════════════════════╝"
 chk() { [ -f "$1" ] && ok "$2  →  $(du -h "$1" | cut -f1)" || warn "$2  →  MISSING"; }
 chk "$D/checkpoints/10Eros_v1-fp8mixed_learned.safetensors"                                    "10Eros FP8-mixed"
-chk "$D/checkpoints/ltx-2.3-22b-dev-fp8.safetensors"                                         "LTX 2.3 dev FP8"
 chk "$D/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors"                                   "Gemma 3 12B FP4"
 chk "$D/vae/LTX23_video_vae_bf16.safetensors"                                                  "VAE LTX2.3"
 chk "$D/loras/ltx-2.3-22b-distilled-lora-1.1_fro90_ceil72_condsafe.safetensors"               "Distilled LoRA 4-step"
@@ -133,5 +125,5 @@ else
 fi
 
 echo ""
-ok "Estimated total: ~65GB"
+ok "Estimated total: ~35GB"
 echo "  Start: python main.py --normalvram --listen 0.0.0.0 --port 8188"
