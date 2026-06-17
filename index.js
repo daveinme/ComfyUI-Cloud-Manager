@@ -15,6 +15,7 @@ const LIBRARY_META = {
   'LTX23-Distilled-1.1.sh':             { name: 'LTX 2.3 Distilled 1.1',      gb: '~55 GB', category: 'video', author: 'LTX Studio',    desc: 'LTX 2.3 22B distilled full pack + IC-LoRA + enhancers' },
   'Wan22_Bernini_fp8.sh':               { name: 'Wan 2.2 Bernini FP8',        gb: '~43 GB', category: 'video', author: 'Wan Video',     desc: 'Bernini HIGH+LOW 14B FP8 + UMT5 encoder + Lightning LoRA' },
   'wan2.2_i2v_high_noise_14B_fp8_scaled.sh': { name: 'Wan 2.2 I2V FP8',      gb: '~29 GB', category: 'video', author: 'Wan Video',     desc: 'Wan 2.2 Image-to-Video High+Low noise 14B FP8' },
+  'SCAIL-2_fp8.sh':                     { name: 'SCAIL-2 FP8',                gb: '~33 GB', category: 'video', author: 'Zai-org',      desc: 'SCAIL-2 I2V 14B FP8 — animazione personaggi da video guida + DPO/LightX2V LoRA + SAM 3.1 + CLIP Vision' },
   'FireRed-Image-Edit.1.1.sh':          { name: 'FireRed Image Edit 1.1',      gb: '~20 GB', category: 'image', author: 'FireRed',       desc: 'FireRed 1.1 transformer + Qwen 2.5 VL encoder + Lightning LoRA' },
   'Qwen-Image-Edit-Rapid-AIO-V23.sh':   { name: 'Qwen Image Edit AIO v23',    gb: '~35 GB', category: 'image', author: 'Qwen / Alibaba', desc: 'Qwen-Image-Edit-Rapid AIO NSFW v23 + encoder + VAE' },
   'Z-Image-Turbo-FP8.sh':              { name: 'Z-Image Turbo FP8',           gb: '~20 GB', category: 'image', author: 'Z-Image',       desc: 'Z-Image Turbo diffusion BF16 + Qwen 3.4B FP8 encoder' },
