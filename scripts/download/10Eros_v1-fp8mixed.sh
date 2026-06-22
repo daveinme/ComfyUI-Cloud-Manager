@@ -63,21 +63,49 @@ dl "$D/text_encoders" \
 
 echo ""
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 3/5  VAE LTX2.3 BF16  (~300MB)                             │"
+echo "│ 3/9  VAE LTX2.3 BF16  (~300MB)                             │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/vae" \
    "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/vae/LTX23_video_vae_bf16.safetensors"
 
 echo ""
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 4/5  Distilled LoRA 4-step  (~662MB)                       │"
+echo "│ 4/9  VAE LTX2.3 22B  (~300MB)                              │"
+echo "└─────────────────────────────────────────────────────────────┘"
+dl "$D/vae" \
+   "https://huggingface.co/vantagewithai/LTX-2.3-Split/resolve/main/vae/ltx-2-3-22b-VAE.safetensors"
+
+echo ""
+echo "┌─────────────────────────────────────────────────────────────┐"
+echo "│ 5/9  Audio VAE LTX2.3 22B                                  │"
+echo "└─────────────────────────────────────────────────────────────┘"
+dl "$D/vae" \
+   "https://huggingface.co/vantagewithai/LTX-2.3-Split/resolve/main/audio_vae/ltx-2-3-22b-audio_vae.safetensors"
+
+echo ""
+echo "┌─────────────────────────────────────────────────────────────┐"
+echo "│ 6/9  TAE LTX2.3 (VAE veloce)                               │"
+echo "└─────────────────────────────────────────────────────────────┘"
+dl "$D/vae" \
+   "https://huggingface.co/Kijai/LTX2.3_comfy/resolve/main/vae/taeltx2_3.safetensors"
+
+echo ""
+echo "┌─────────────────────────────────────────────────────────────┐"
+echo "│ 7/9  Distilled LoRA 4-step  (~662MB)                       │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/loras" \
    "https://huggingface.co/SulphurAI/Sulphur-2-base/resolve/main/distill_loras/ltx-2.3-22b-distilled-lora-1.1_fro90_ceil72_condsafe.safetensors"
 
 echo ""
 echo "┌─────────────────────────────────────────────────────────────┐"
-echo "│ 5/5  Upscaler spaziale x2  (~1GB)                          │"
+echo "│ 8/9  OmniNFT LoRA                                          │"
+echo "└─────────────────────────────────────────────────────────────┘"
+dl "$D/loras" \
+   "https://huggingface.co/VasiliyWeb/OmniNFT_ComfyUI/resolve/main/OmniNFT_converted_lora.safetensors"
+
+echo ""
+echo "┌─────────────────────────────────────────────────────────────┐"
+echo "│ 9/9  Upscaler spaziale x2  (~1GB)                          │"
 echo "└─────────────────────────────────────────────────────────────┘"
 dl "$D/latent_upscale_models" \
    "https://huggingface.co/Lightricks/LTX-2.3/resolve/main/ltx-2.3-spatial-upscaler-x2-1.1.safetensors"
@@ -92,8 +120,12 @@ echo "╚═══════════════════════�
 chk() { [ -f "$1" ] && ok "$2  →  $(du -h "$1" | cut -f1)" || warn "$2  →  MISSING"; }
 chk "$D/checkpoints/10Eros_v1-fp8mixed_learned.safetensors"                                    "10Eros FP8-mixed"
 chk "$D/text_encoders/gemma_3_12B_it_fp4_mixed.safetensors"                                   "Gemma 3 12B FP4"
-chk "$D/vae/LTX23_video_vae_bf16.safetensors"                                                  "VAE LTX2.3"
-chk "$D/loras/ltx-2.3-22b-distilled-lora-1.1_fro90_ceil72_condsafe.safetensors"               "Distilled LoRA 4-step"
+chk "$D/vae/LTX23_video_vae_bf16.safetensors"                                                  "VAE LTX2.3 BF16"
+chk "$D/vae/ltx-2-3-22b-VAE.safetensors"                                                      "VAE LTX2.3 22B"
+chk "$D/vae/ltx-2-3-22b-audio_vae.safetensors"                                                "Audio VAE LTX2.3"
+chk "$D/vae/taeltx2_3.safetensors"                                                            "TAE LTX2.3"
+chk "$D/loras/ltx-2.3-22b-distilled-lora-1.1_fro90_ceil72_condsafe.safetensors"              "Distilled LoRA 4-step"
+chk "$D/loras/OmniNFT_converted_lora.safetensors"                                             "OmniNFT LoRA"
 chk "$D/latent_upscale_models/ltx-2.3-spatial-upscaler-x2-1.1.safetensors"                   "Upscaler x2"
 
 # 10S-Comfy-nodes (TenStrip)
@@ -125,5 +157,5 @@ else
 fi
 
 echo ""
-ok "Estimated total: ~35GB"
+ok "Estimated total: ~36GB"
 echo "  Start: python main.py --normalvram --listen 0.0.0.0 --port 8188"

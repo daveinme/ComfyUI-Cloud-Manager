@@ -36,8 +36,7 @@ dl_civitai() {
     local dest="$dest_dir/$name"
     if [ -f "$dest" ]; then echo "⏭ already present: $name"; return 0; fi
     echo "⬇ downloading: $name"
-    REDIRECT_URL=$(curl -sI -L -H "Authorization: Bearer ${CIVITAI_TOKEN}" -H "User-Agent: Mozilla/5.0" -w "%{url_effective}" -o /dev/null "$url")
-    curl -L --progress-bar -o "$dest" "$REDIRECT_URL"
+    curl -L --progress-bar -H "Authorization: Bearer ${CIVITAI_TOKEN}" -H "User-Agent: Mozilla/5.0" -o "$dest" "$url"
 }
 
 # Modello principale 22B Distilled 1.1 (VAE incluso)

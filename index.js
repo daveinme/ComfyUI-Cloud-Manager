@@ -373,9 +373,7 @@ ipcMain.handle('download-civitai', async (event, { conn, url, folder, filename, 
   // Usa script per simulare TTY e vedere la barra di progresso
   const remoteCmd =
     `mkdir -p ${dest} && ` +
-    `REDIR=$(curl -sI -L -H "Authorization: Bearer ${token}" -H "User-Agent: Mozilla/5.0" ` +
-    `-w "%{url_effective}" -o /dev/null "${resolvedUrl}") && ` +
-    `script -q -c 'curl -L --progress-bar -o "${dest}/${filename}.safetensors" "$REDIR"' /dev/null`
+    `script -q -c 'curl -L --progress-bar -H "Authorization: Bearer ${token}" -H "User-Agent: Mozilla/5.0" -o "${dest}/${filename}.safetensors" "${resolvedUrl}"' /dev/null`
   return streamProc(event, ['ssh', '-t', ...sshArgs(conn), `root@${conn.host}`, remoteCmd], 'log')
 })
 
