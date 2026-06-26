@@ -102,7 +102,8 @@ function sshArgs(conn) {
     '-i', conn.sshKey,
     '-o', 'StrictHostKeyChecking=no',
     '-o', 'ConnectTimeout=15',
-    '-o', 'BatchMode=yes'
+    '-o', 'BatchMode=yes',
+    '-o', 'LogLevel=ERROR'
   ]
 }
 
@@ -126,6 +127,9 @@ const LOG_SUPPRESS = [
   /Welcome to vast\.ai/,
   /If authentication fails, try again/,
   /Have fun!/,
+  /AI agents.*READ.*AGENTS\.md/i,
+  /vast-capabilities/,
+  /vast-agents-guide/,
   /^\s*$/,
 ]
 
