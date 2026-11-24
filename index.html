@@ -500,6 +500,10 @@ body {
       <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M8 5v6M5 8l3 3 3-3"/></svg>
       Civitai Download
     </div>
+    <div class="sb-item" onclick="showPanel('hf')" data-panel="hf">
+      <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 10a6 6 0 1 1 12 0"/><circle cx="6" cy="7" r=".8" fill="currentColor" stroke="none"/><circle cx="10" cy="7" r=".8" fill="currentColor" stroke="none"/><path d="M5.5 10.5a3 3 0 0 0 5 0"/></svg>
+      HuggingFace
+    </div>
     <div class="sb-item" onclick="showPanel('nodes')" data-panel="nodes">
       <svg class="ico" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="5" height="4" rx="1"/><rect x="10" y="3" width="5" height="4" rx="1"/><rect x="5.5" y="10" width="5" height="4" rx="1"/><path d="M3.5 7v2h9V7M8 9v1"/></svg>
       Custom Nodes
@@ -548,6 +552,7 @@ body {
           <div class="preset-btn sel" data-cat="all"   onclick="filterLib(this,'all')">All</div>
           <div class="preset-btn"     data-cat="video" onclick="filterLib(this,'video')">Video</div>
           <div class="preset-btn"     data-cat="image" onclick="filterLib(this,'image')">Image</div>
+          <div class="preset-btn"     data-cat="lora"  onclick="filterLib(this,'lora')">LoRA</div>
         </div>
         <div id="lib-grid"></div>
       </div>
@@ -582,6 +587,40 @@ body {
         <button class="btn btn-primary" onclick="downloadCivitai()">Download to Server</button>
       </div>
       <p class="hint">Civitai token can be configured in Settings.</p>
+    </div>
+
+    <!-- HuggingFace -->
+    <div class="panel" id="panel-hf">
+      <h2>HuggingFace Download</h2>
+      <div class="field-group">
+        <label>File URL or repo path</label>
+        <input id="h-url" type="text" placeholder="https://huggingface.co/owner/repo/resolve/main/file.safetensors" oninput="hfGuessName()">
+        <span class="hint">Full URL (<code>/resolve/</code> or <code>/blob/</code>) or short form <code>owner/repo/file.safetensors</code>.</span>
+      </div>
+      <div class="row">
+        <div class="field-group">
+          <label>Destination folder</label>
+          <select id="h-folder">
+            <option value="loras">loras</option>
+            <option value="diffusion_models">diffusion_models</option>
+            <option value="checkpoints">checkpoints</option>
+            <option value="vae">vae</option>
+            <option value="text_encoders">text_encoders</option>
+            <option value="clip_vision">clip_vision</option>
+            <option value="upscale_models">upscale_models</option>
+            <option value="controlnet">controlnet</option>
+            <option value="unet">unet</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label>File name (with extension)</label>
+          <input id="h-name" type="text" placeholder="auto from URL" oninput="this.dataset.manual = this.value.trim() ? '1' : '0'">
+        </div>
+      </div>
+      <div class="btn-row">
+        <button class="btn btn-primary" onclick="downloadHf()">Download to Server</button>
+      </div>
+      <p class="hint">Uses <code>aria2c</code> (16 connections, resumable) when available, otherwise <code>curl</code>. The HF token from Settings is sent when set — required for gated repos.</p>
     </div>
 
     <!-- Custom Nodes -->
@@ -1001,8 +1040,24 @@ async function connect() {
   await window.api.saveConfig(config)
   updateStatus(true)
   appendLog(`\n=== Connection saved: ${conn.provider} — ${conn.host}:${conn.port} ===\n`)
-  appendLog('Testing connection...\n')
-  await window.api.testConnection(conn)
+  appendLog('Testing connection and running speed test...\n')
+  const code = await window.api.testConnection(conn)
+  if (code === 0) await askAndStartAutoWatch()
+  else appendLog('⚠ Connection test failed — automatic output download not started\n')
+}
+
+// Dopo una connessione riuscita chiede dove salvare gli output e avvia subito il watch,
+// così i file non restano solo sull'host remoto
+async function askAndStartAutoWatch() {
+  const dest = await window.api.pickOutputDest(config.lastWatchDest || '')
+  if (!dest) {
+    appendLog('⚠ No destination chosen — outputs will NOT be downloaded automatically (start Watch manually)\n')
+    return
+  }
+  config.lastWatchDest = dest
+  await window.api.saveConfig(config)
+  document.getElementById('w-custom').value = dest
+  await watchStart(dest)
 }
 
 function buildConn() {
@@ -1122,7 +1177,7 @@ async function runLibraryScript(item) {
   document.getElementById('d-script').value = item.path
   appendLog(`\n=== Library: ${item.name} ===\n`)
   setDeployRunning(true)
-  await window.api.deployScript({ conn: config.conn, scriptPath: item.path, hfToken: config.hfToken })
+  await window.api.deployScript({ conn: config.conn, scriptPath: item.path, hfToken: config.hfToken, civitaiToken: config.civitaiToken })
   setDeployRunning(false)
   if (card) card.classList.remove('running')
 }
@@ -1150,7 +1205,7 @@ async function deployScript() {
   if (!scriptPath) { appendLog('⚠ Select a script first\n'); return }
   appendLog(`\n=== Deploy: ${scriptPath.split('/').pop()} ===\n`)
   setDeployRunning(true)
-  await window.api.deployScript({ conn: config.conn, scriptPath, hfToken: config.hfToken })
+  await window.api.deployScript({ conn: config.conn, scriptPath, hfToken: config.hfToken, civitaiToken: config.civitaiToken })
   setDeployRunning(false)
 }
 
@@ -1175,6 +1230,30 @@ async function downloadCivitai() {
   if (!token) { appendLog('⚠ Set the Civitai token in Settings\n'); return }
   appendLog(`\n=== Civitai Download: ${filename} → ${folder} ===\n`)
   await window.api.downloadCivitai({ conn: config.conn, url, folder, filename, token })
+}
+
+// ── HuggingFace ──
+
+// Deriva il nome file dall'input, senza sovrascrivere un nome scelto a mano
+function hfGuessName() {
+  const nameEl = document.getElementById('h-name')
+  if (nameEl.dataset.manual === '1') return
+  const raw = document.getElementById('h-url').value.trim().split('?')[0]
+  const last = raw.split('/').pop() || ''
+  nameEl.placeholder = last.includes('.') ? last : 'auto from URL'
+}
+
+async function downloadHf() {
+  if (!checkConn()) return
+  const url      = document.getElementById('h-url').value.trim()
+  const folder   = document.getElementById('h-folder').value
+  const filename = document.getElementById('h-name').value.trim()
+  const token    = config.hfToken || ''
+  if (!url) { appendLog('⚠ Enter a HuggingFace URL or repo path\n'); return }
+  const shown = filename || document.getElementById('h-name').placeholder
+  appendLog(`\n=== HuggingFace Download: ${shown} → ${folder} ===\n`)
+  if (!token) appendLog('ℹ No HF token set — gated repos will fail\n')
+  await window.api.downloadHf({ conn: config.conn, url, folder, filename, token })
 }
 
 // ── Fetch Output ──
@@ -1231,13 +1310,17 @@ async function addPathPreset() {
 
 let watchActive = false
 
-async function watchStart() {
+// localPathOverride: cartella esatta scelta nel dialog post-connessione (senza sottocartella)
+async function watchStart(localPathOverride) {
   if (!checkConn()) return
-  const base   = document.getElementById('w-custom').value.trim() || selectedWatchDest || ''
-  const folder = document.getElementById('w-folder').value.trim() || 'output'
   const interval = parseInt(document.getElementById('w-interval').value) || 15
-  if (!base) { appendLog('⚠ Select a destination for watch\n'); return }
-  const localPath = base + '/' + folder
+  let localPath = typeof localPathOverride === 'string' ? localPathOverride : ''
+  if (!localPath) {
+    const base   = document.getElementById('w-custom').value.trim() || selectedWatchDest || ''
+    const folder = document.getElementById('w-folder').value.trim() || 'output'
+    if (!base) { appendLog('⚠ Select a destination for watch\n'); return }
+    localPath = base + '/' + folder
+  }
   await window.api.watchStart({ conn: config.conn, localPath, intervalSec: interval })
   watchActive = true
   document.getElementById('watch-dot').classList.add('active')

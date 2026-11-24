@@ -20,6 +20,72 @@ else
 fi
 echo "📂 Models: $D"
 
+ensure_aria2() {
+    command -v aria2c &>/dev/null && return 0
+    echo "📦 Installing aria2..."
+    if   command -v apt-get &>/dev/null; then apt-get update -qq && apt-get install -y -qq aria2
+    elif command -v dnf     &>/dev/null; then dnf install -y -q aria2
+    elif command -v yum     &>/dev/null; then yum install -y -q aria2
+    elif command -v pacman  &>/dev/null; then pacman -Sy --noconfirm aria2
+    elif command -v apk     &>/dev/null; then apk add --no-cache aria2
+    elif command -v brew    &>/dev/null; then brew install aria2
+    else echo "❌ aria2 not found and no supported package manager"; exit 1
+    fi
+    command -v aria2c &>/dev/null || { echo "❌ aria2 installation failed"; exit 1; }
+}
+ensure_aria2
+
+# ── Barra di progresso (aria2 non ne fornisce una propria) ──
+# Le righe [#id 12GiB/21GiB(57%) CN:16 DL:120MiB ETA:1m30s] emesse da aria2
+# vengono riscritte come barra su riga singola aggiornata con \r.
+DL_IDX=0
+DL_TOTAL=${DL_TOTAL:-6}
+
+bar() {
+    local pct=$1 width=28 filled i out=""
+    filled=$(( pct * width / 100 ))
+    for ((i=0; i<width; i++)); do
+        if [ $i -lt $filled ]; then out="${out}█"; else out="${out}░"; fi
+    done
+    printf '%s' "$out"
+}
+
+# aria2_bar <label> <aria2 args...>
+aria2_bar() {
+    local label="$1"; shift
+    local rc
+    DL_IDX=$((DL_IDX + 1))
+    if [ "$DL_TOTAL" -gt 0 ]; then
+        printf '⬇ [%s/%s] %s\n' "$DL_IDX" "$DL_TOTAL" "$label"
+    else
+        printf '⬇ %s\n' "$label"
+    fi
+    set +e
+    aria2c "$@" 2>&1 |
+    while IFS= read -r line; do
+        if [[ "$line" =~ ([0-9.]+[KMGT]?i?B)/([0-9.]+[KMGT]?i?B)\(([0-9]+)%\) ]]; then
+            local done_sz="${BASH_REMATCH[1]}" tot_sz="${BASH_REMATCH[2]}" pct="${BASH_REMATCH[3]}"
+            local dl_speed="" eta=""
+            [[ "$line" =~ DL:([0-9.]+[KMGT]?i?B) ]] && dl_speed="${BASH_REMATCH[1]}/s"
+            [[ "$line" =~ ETA:([0-9hmsd]+)       ]] && eta="ETA ${BASH_REMATCH[1]}"
+            printf '\r  [%s] %3s%%  %s/%s  %s  %s   ' \
+                "$(bar "$pct")" "$pct" "$done_sz" "$tot_sz" "$dl_speed" "$eta"
+        elif [[ -n "$line" && ! "$line" =~ ^(\*\*\*|===|---|FILE:|\[MEMORY|\[#[0-9a-f]+\ |[0-9a-f]{6}\|) ]] \
+             && [[ ! "$line" =~ (Status\ Legend|Legenda|gID|Download\ Results|Risultati|completato\.|completed\.) ]]; then
+            printf '\r\033[K%s\n' "$line"
+        fi
+    done
+    rc=${PIPESTATUS[0]}
+    set -e
+    if [ "$rc" -eq 0 ]; then
+        printf '\r  [%s] 100%%                                   \n' "$(bar 100)"
+    else
+        printf '\r\033[K'
+    fi
+    return $rc
+}
+
+
 GREEN='\033[0;32m'; YELLOW='\033[1;33m'; BLUE='\033[0;34m'; NC='\033[0m'
 info() { echo -e "${BLUE}ℹ️  $1${NC}"; }
 ok()   { echo -e "${GREEN}✅ $1${NC}"; }
@@ -29,10 +95,8 @@ dl() {
     local dir="$1" url="$2" name="${3:-$(basename "$2" | cut -d'?' -f1)}"
     local dest="$dir/$name"
     if [ -f "$dest" ]; then warn "already present: $name ($(du -h "$dest" | cut -f1))"; return 0; fi
-    info "⬇ $name"
-    wget --header="Authorization: Bearer $HF_TOKEN" \
-         --progress=bar:force --show-progress --timeout=300 --tries=3 \
-         -O "$dest.tmp" "$url" && mv "$dest.tmp" "$dest"
+    aria2_bar "$name" -c -x 16 -s 16 -k 1M \
+        --file-allocation=none --timeout=300 --max-tries=3 --console-log-level=warn --summary-interval=0 --download-result=hide --header="Authorization: Bearer $HF_TOKEN" -d "$dir" -o "$name" "$url"
     ok "$name ($(du -h "$dest" | cut -f1))"
 }
 
@@ -104,7 +168,9 @@ NODE="$CN/ltx_aspect_selector.py"
 if [ -f "$NODE" ]; then warn "already present: ltx_aspect_selector.py"
 else
     info "⬇ custom node: ltx_aspect_selector.py"
-    wget --header="Authorization: Bearer $HF_TOKEN" -O "$NODE" \
+    aria2c -c -x 4 -s 4 --file-allocation=none --console-log-level=warn \
+        --header="Authorization: Bearer $HF_TOKEN" \
+        -d "$(dirname "$NODE")" -o "$(basename "$NODE")" \
         "https://huggingface.co/datasets/daveinme/custom_node/resolve/main/ltx_aspect_selector.py"
     ok "ltx_aspect_selector.py"
 fi

@@ -15,6 +15,7 @@ contextBridge.exposeInMainWorld('api', {
 
   // Folder picker
   pickFolder:        ()    => ipcRenderer.invoke('pick-folder'),
+  pickOutputDest:    (p)   => ipcRenderer.invoke('pick-output-dest', p),
 
   // Libreria script
   getLibrary:        ()    => ipcRenderer.invoke('get-library'),
@@ -26,6 +27,7 @@ contextBridge.exposeInMainWorld('api', {
   deployScript:      (p)   => ipcRenderer.invoke('deploy-script', p),
   stopScript:        ()    => ipcRenderer.invoke('stop-script'),
   downloadCivitai:   (p)   => ipcRenderer.invoke('download-civitai', p),
+  downloadHf:        (p)   => ipcRenderer.invoke('download-hf', p),
   fetchOutput:       (p)   => ipcRenderer.invoke('fetch-output', p),
   openInBrowser:     (p)   => ipcRenderer.invoke('open-in-browser', p),
 

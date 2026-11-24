@@ -1,6 +1,14 @@
 node_modules/
 dist/
 out/
+.env
+.env.*
+!.env.example
 .DS_Store
 Thumbs.db
 *.log
+
+# ambienti e file generati (non versionare)
+modalvenv/
+unsloth_compiled_cache/
+__pycache__/
